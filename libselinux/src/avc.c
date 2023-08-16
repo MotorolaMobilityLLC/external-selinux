@@ -385,11 +385,15 @@ static inline struct avc_node *avc_search_node(security_id_t ssid,
 
 	hvalue = avc_hash(ssid, tsid, tclass);
 	cur = avc_cache.slots[hvalue];
-	while (cur != NULL &&
+	while (cur != NULL && (tprobes <= 512) &&
 	       (ssid != cur->ae.ssid ||
 		tclass != cur->ae.tclass || tsid != cur->ae.tsid)) {
 		tprobes++;
 		cur = cur->next;
+                /*avc_node[511]->next = NULL, and prevent cur == cur->next*/
+                if (tprobes > 512) {
+                    cur = NULL;
+                }
 	}
 
 	if (cur == NULL) {
